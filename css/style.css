@@ -57,3 +57,5 @@ pre{background:var(--soft);padding:14px;overflow-x:auto;font:15px/1.5 ui-monospa
 @media(max-width:1000px){header .wrap{flex-wrap:wrap}nav{justify-content:flex-start}}
 .md{overflow-wrap:anywhere}.md code{white-space:normal}.res{overflow:hidden}.res pre{max-width:100%}
 [hidden]{display:none!important}
+a.btn{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border:1px solid #9aa6b2;border-radius:3px;color:var(--ink);text-decoration:none;font-size:17px}a.btn:hover{background:var(--soft);color:var(--ink)}
+.qfig{margin:14px 0 18px}.qfig img{display:block;max-width:100%;height:auto}.qq{border-bottom:1px solid var(--line);padding:18px 0}.qq h3{margin:0 0 8px}.qq ol{list-style:lower-alpha;padding-left:24px;margin:8px 0}.qq li{margin:6px 0;max-width:74ch}.mk{color:var(--grey);white-space:nowrap}
