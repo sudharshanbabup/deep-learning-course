@@ -1,14 +1,23 @@
 # Applied Deep Learning Systems (4CEGC3071)
 
-Course website by Dr. Pandava Sudharshan Babu, Department of CSE, CMR University, Bengaluru.
+Course website by Dr. Pandava Sudharshan Babu, Department of Computer Engineering, CMR University, Bengaluru.
 
 Website: https://sudharshanbabup.github.io/deep-learning-course/
 
-- `js/content.js`: all the text, video links, practice problems and quizzes. Edit this file to update the site.
-- `js/demos.js`: the interactive demos.
-- `slides/`: PPTX slides and one-page-per-slide PDFs.
-- `notebooks/`: practice notebooks.
+| Folder or file | What it holds |
+|---|---|
+| `slides/` | 30 lectures, PPTX with animations and PDF handouts |
+| `notebooks/` | practice notebook for each session |
+| `labs/` | 10 lab experiments: manual (PDF), Colab notebook, results |
+| `CERTIFICATIONS.md` | free industry certifications (15 marks) |
+| `js/content.js`, `js/content2.js` | text, videos, practice and quizzes of the sessions |
+| `js/course.js` | the 40 projects and the certification list |
+| `js/config.js` | address of the team registration |
+| `js/demos.js`, `js/demos2.js` | the interactive demos |
+| `PHOTO_CREDITS.md` | sources and licences of the photos |
+
+Marks for CCE: project 15, certification 15.
 
 To test on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-Credits: slide icons from Fluent Emoji by Microsoft (MIT). Cat photo, Chelsea by Stéfan van der Walt (CC0). Fonts Carlito and Fira Sans (OFL).
+Credits: slide icons from Fluent Emoji by Microsoft (MIT). Fonts Carlito and Fira Sans (OFL). MobileNet and TensorFlow.js by Google (Apache 2.0).
