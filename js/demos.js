@@ -4,7 +4,16 @@ const DEMO={};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let RUN=[];                                   // stop functions for running animations
 function stopAll(){RUN.forEach(f=>f());RUN=[]}
-function loop(f){let on=true,id;const g=t=>{if(!on)return;if(f(t)===false){on=false;return}id=requestAnimationFrame(g)};id=requestAnimationFrame(g);const s=()=>{on=false;cancelAnimationFrame(id)};RUN.push(s);return s}
+// One clock for all demos. It can be slowed down, paused and moved by one step. raw = true ignores the clock.
+const CLK=(()=>{const R=[['Very slow',.15],['Slow',.3],['Normal',.6],['Fast',1.3]];let i=2,b=1,m=performance.now(),lim=Infinity;try{const v=localStorage.getItem('speed');if(v!==null&&R[v])i=+v}catch(e){}
+ const now=()=>{const p=performance.now();b=Math.min(lim,b+Math.min(100,p-m)*(lim<Infinity?Math.max(.3,R[i][1]):R[i][1]));m=p;return b},tell=()=>document.dispatchEvent(new Event('clk'));
+ return{now,R,get i(){return i},get rate(){return R[i][1]},get paused(){return lim<Infinity},set(v){now();i=v;try{localStorage.setItem('speed',v)}catch(e){}tell()},pause(){lim=now();tell()},play(){now();lim=Infinity;tell()},step(){now();lim=b+300;tell()}}})();
+const later=(ms,f)=>{let t0;return loop(t=>{t0??=t;if(t-t0<ms)return;f();return false})};
+// buttons for the clock, the same in every demo
+function speedbar(full=true){const e=h('<div class="spd" role="group" aria-label="Speed"><span>Speed</span></div>'),B=CLK.R.map(([n],j)=>btn(n,()=>CLK.set(j))),p=btn('Pause',()=>CLK.paused?CLK.play():CLK.pause()),s=btn('One step',()=>{if(!CLK.paused)CLK.pause();CLK.step()}),st=h('<span class="note" role="status"></span>');const seg=h('<div class="seg"></div>');seg.append(...B);e.append(seg);if(full)e.append(p,s,st);
+ const d=()=>{B.forEach((q,j)=>{q.classList.toggle('on',j===CLK.i);q.setAttribute('aria-pressed',j===CLK.i)});p.textContent=CLK.paused?'Continue':'Pause';p.classList.toggle('on',CLK.paused);st.textContent=CLK.paused?'Paused':''};document.addEventListener('clk',d);RUN.push(()=>document.removeEventListener('clk',d));d();return e}
+// f(t) gets the time of the clock. f() without t is a training loop: a slower clock gives it fewer turns.
+function loop(f,raw){let on=true,id,q=0,c0;const g=t=>{if(!on)return;let r;if(raw)r=f(t);else if(f.length)r=f(CLK.now());else{const n=CLK.now();q+=c0===undefined?1:(n-c0)/16.7;c0=n;for(let k=0;k<3&&q>=1&&r!==false;k++){q--;r=f()}q=Math.min(q,1)}if(r===false){on=false;return}id=requestAnimationFrame(g)};id=requestAnimationFrame(g);const s=()=>{on=false;cancelAnimationFrame(id)};RUN.push(s);return s}
 const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
@@ -47,7 +56,7 @@ class Net{ // sizes e.g. [2,8,8,1]; tanh or relu hidden, sigmoid output, binary 
 // ---------------------------------------------------------------- 1. one neuron
 DEMO.neuron=root=>{const[c,l,r]=cols();root.append(c);const[k,x]=cv(620,360,'A neuron with three inputs');l.append(k);
  const names=['Raining','Friends going','Exam tomorrow'];let inp=[0,1,1],w=[-2,3,-1],b=0,ph=0;
- const read=h('<p class="read" aria-live="polite"></p>');l.append(read);
+ LIVE.neuron=()=>({x:[...inp],w:[...w],b});const read=h('<p class="read" aria-live="polite"></p>');l.append(read);
  const tg=row(...names.map((n,i)=>btn(n,q=>{inp[i]^=1;q.classList.toggle('on',!!inp[i]);draw()},inp[i]?'on':'')));r.append(h('<p class="note">Inputs. Click to switch between 0 and 1.</p>'),tg);
  const sl=names.map((n,i)=>slider('Weight: '+n,-5,5,.5,w[i],v=>{w[i]=v;draw()}));const sb=slider('Bias',-5,5,.5,0,v=>{b=v;draw()});r.append(...sl,sb);
  const set=(a,W,bb)=>{inp=a;w=W;b=bb;sl.forEach((s,i)=>s.set(W[i]));sb.set(bb);[...tg.children].forEach((q,i)=>q.classList.toggle('on',!!inp[i]));draw()};
@@ -55,7 +64,7 @@ DEMO.neuron=root=>{const[c,l,r]=cols();root.append(c);const[k,x]=cv(620,360,'A n
  function draw(){x.clearRect(0,0,620,360);const z=w.reduce((s,v,i)=>s+v*inp[i],b),Y=[70,180,290];Y.forEach((y,i)=>{ln(x,90,y,330,180,w[i]>0?T:w[i]<0?CO:LG,1+Math.abs(w[i])*2);if(inp[i]&&w[i]){const q=(ph+i*.2)%1;disc(x,90+240*q,y+(180-y)*q,6,N)}disc(x,90,y,28,inp[i]?S:LG);txt(x,inp[i],90,y,22,N,'center',true);txt(x,names[i],90,y+42,16,G);x.fillStyle='#fff';x.fillRect(172,y+(180-y)*.42-13,64,26);txt(x,'w '+w[i],204,y+(180-y)*.42,16,w[i]<0?CO:TD,'center',true)});
   ln(x,330,180,520,180,G,3);disc(x,330,180,46,N);txt(x,+z.toFixed(2),330,180,24,'#fff','center',true);txt(x,'sum + bias',330,244,16,G);disc(x,545,180,40,z>0?T:LG);txt(x,z>0?'1':'0',545,180,26,z>0?'#fff':G,'center',true);txt(x,z>0?'fires':'stays quiet',545,238,17,z>0?TD:G,'center',true);
   read.innerHTML=`${inp.map((v,i)=>`(${w[i]} × ${v})`).join(' + ')} + (${b}) = <b>${+z.toFixed(2)}</b>, so the answer is <b>${z>0?'GO':'stay and study'}</b>.`}
- draw();if(!calm)loop(()=>{ph=(ph+.006)%1;draw()})};
+ draw();loop(()=>{ph=(ph+.008)%1;draw()})};
 
 // ---------------------------------------------------------------- 2. perceptron and MLP
 DEMO.perceptron=root=>{const[c,l,r]=cols();root.append(c);const[k,x]=cv(560,440,'Points in two classes and the decision boundary');l.append(k);const read=h('<p class="read" aria-live="polite"></p>');l.append(read);
@@ -125,7 +134,7 @@ function prep(k){const w=k.width,g=k.getContext('2d').getImageData(0,0,w,w).data
 function heat(x,M,ox,oy,s,inv){const mx=Math.max(1e-6,...M.flat());M.forEach((r,i)=>r.forEach((v,j)=>{const t=clamp(v/mx,0,1);x.fillStyle=inv?`rgb(${255-t*235},${255-t*235},${255-t*235})`:`rgb(${255-t*255},${255-t*86},${255-t*98})`;x.fillRect(ox+j*s,oy+i*s,s+.4,s+.4)}))}
 const SEVEN=[[[.25,.22],[.72,.22],[.6,.45],[.48,.62],[.42,.82]]],THREE=[[[.3,.24],[.45,.17],[.62,.24],[.62,.38],[.45,.47],[.64,.56],[.66,.72],[.48,.82],[.3,.74]]];
 function digitDemo(root,{maps=false,tally=false,small=false}){const[c,l,r]=cols();if(small)c.style.gridTemplateColumns='minmax(0,1fr)';root.append(c);const bars=h('<div class="bars"></div>'),read=h('<p class="read" aria-live="polite">Loading the network...</p>');let M=null,last=null;const pad=drawPad(280,k=>show(k));let st,sx;if(!small){[st,sx]=cv(620,190,'Stages of preprocessing')}let mp,mx;if(maps){[mp,mx]=cv(620,250,'Feature maps')}
- function show(k){last=null;if(!M)return;const z=k&&prep(k);if(!z){bars.innerHTML='';read.textContent='Draw a digit from 0 to 9 in the box.';sx&&sx.clearRect(0,0,620,190);mx&&mx.clearRect(0,0,620,250);return}const o=runCNN(M,z.img),w=o.prob.indexOf(Math.max(...o.prob));last=w;read.innerHTML=`The network says <b>${w}</b> (${(o.prob[w]*100).toFixed(0)}% sure).`;bars.innerHTML=o.prob.map((p,i)=>`<div class="${i===w?'top':''}" style="grid-template-columns:16px minmax(0,1fr) 46px"><span>${i}</span><i style="width:${p*100}%;height:${small?13:16}px"></i><span>${(p*100).toFixed(0)}%</span></div>`).join('');
+ function show(k){last=null;if(!M)return;const z=k&&prep(k);if(z)SEEN=z.img;if(!z){bars.innerHTML='';read.textContent='Draw a digit from 0 to 9 in the box.';sx&&sx.clearRect(0,0,620,190);mx&&mx.clearRect(0,0,620,250);return}const o=runCNN(M,z.img),w=o.prob.indexOf(Math.max(...o.prob));last=w;read.innerHTML=`The network says <b>${w}</b> (${(o.prob[w]*100).toFixed(0)}% sure).`;bars.innerHTML=o.prob.map((p,i)=>`<div class="${i===w?'top':''}" style="grid-template-columns:16px minmax(0,1fr) 46px"><span>${i}</span><i style="width:${p*100}%;height:${small?13:16}px"></i><span>${(p*100).toFixed(0)}%</span></div>`).join('');
   if(sx){sx.clearRect(0,0,620,190);sx.drawImage(k,0,10,140,140);sx.strokeStyle=LG;sx.strokeRect(0,10,140,140);sx.strokeStyle=CO;sx.lineWidth=2;const b=z.box;sx.strokeRect(b[0]*140,10+b[1]*140,b[2]*140,b[3]*140);heat(sx,z.img,200,10,5,true);sx.strokeRect(200,10,140,140);['1. find the digit','2. resize, centre, 28 × 28','3. scale to 0..1'].forEach((t,i)=>txt(sx,t,[70,270,500][i],172,16,G));z.img.slice(11,17).forEach((q,i)=>q.slice(11,17).forEach((v,j)=>txt(sx,v.toFixed(1),410+j*36,24+i*24,15,v>.5?N:'#8b97a3')))}
   if(mx){mx.clearRect(0,0,620,250);txt(mx,'Layer 1: 8 feature maps, 24 × 24',0,12,16,G,'left');for(let q=0;q<8;q++)heat(mx,o.a.map(a=>a.map(v=>v[q])),q*77,26,3);txt(mx,'Layer 2: first 8 of 16 feature maps, 10 × 10',0,126,16,G,'left');for(let q=0;q<8;q++)heat(mx,o.c.map(a=>a.map(v=>v[q])),q*77,140,7.2)}}
  l.append(pad,row(btn('Clear',()=>pad.clear()),btn('Draw a 3 for me',()=>pad.strokes(THREE))),read);if(small)l.append(bars);else{r.append(bars);root.append(st)}if(maps)root.append(mp);
