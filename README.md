@@ -6,7 +6,8 @@ Website: https://sudharshanbabup.github.io/deep-learning-course/
 
 | Folder or file | What it holds |
 |---|---|
-| `slides/` | 30 lectures, PPTX with animations and PDF handouts |
+| `locked/` | 30 lectures (PPTX, PDF), encrypted. The professor opens each one after the class |
+| `data/open/` | keys of the lectures that are open |
 | `notebooks/` | practice notebook for each session |
 | `labs/` | 10 lab experiments: manual (PDF), Colab notebook, results |
 | `CERTIFICATIONS.md` | free industry certifications (15 marks) |
