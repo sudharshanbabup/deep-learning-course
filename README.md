@@ -15,6 +15,7 @@ Website: https://sudharshanbabup.github.io/deep-learning-course/
 | `js/course.js` | the 40 projects and the certification list |
 | `js/config.js` | address of the team registration |
 | `js/demos.js`, `js/demos2.js` | the interactive demos |
+| `js/visits.js` | visitor numbers for each day, shown on the Faculty page |
 | `PHOTO_CREDITS.md` | sources and licences of the photos |
 
 Marks for CCE: project 15, certification 15.
