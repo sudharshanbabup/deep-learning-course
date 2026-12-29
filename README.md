@@ -6,10 +6,12 @@ Website: https://sudharshanbabup.github.io/deep-learning-course/
 
 | Folder or file | What it holds |
 |---|---|
-| `locked/` | 30 lectures (PPTX, PDF), encrypted. The professor opens each one after the class |
-| `data/open/` | keys of the lectures that are open |
+| `locked/` | 30 lectures and lab experiments 2 to 10, encrypted |
+| `js/live.js`, `js/lock.js` | the professor opens a lecture with one click on the Faculty page |
+| `js/labs.js`, `data/labs.json` | lab experiments: one opens each Wednesday at 10:15 AM, or with one click |
+| `.github/` | puts the notebooks of open experiments into `labs/`, so that Colab can open them |
 | `notebooks/` | practice notebook for each session |
-| `labs/` | 10 lab experiments: manual (PDF), Colab notebook, results |
+| `labs/` | experiment 1, and the Colab notebooks of the experiments that are open |
 | `CERTIFICATIONS.md` | free industry certifications (15 marks) |
 | `js/content.js`, `js/content2.js` | text, videos, practice and quizzes of the sessions |
 | `js/course.js` | the 40 projects and the certification list |
