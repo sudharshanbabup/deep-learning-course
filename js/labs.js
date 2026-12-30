@@ -10,7 +10,9 @@ async function all(fresh){const I=await info();let b=0n,bad='';try{b=await OPENE
 let lib;const tl=()=>lib??=new Promise((o,e)=>{const s=document.createElement('script');s.src='js/lib/tlock.js';s.onload=o;s.onerror=()=>{lib=null;e(Error('Could not load. Please check your connection.'))};document.head.append(s)});
 const K={};async function key(n){const F=SLIDES.fac();if(F)return OPENER.un(F.keys['e'+n]);if(K[n])return K[n];const s=(await all()).l[n-1],I=(await info())[n];if(!s.open)throw Error('This experiment is not open yet.');if(s.hand)return K[n]=await OPENER.key('e'+n,I);await tl();try{return K[n]=await TLOCK(I.c)}catch(e){throw Error('The time lock did not answer. Please check that the clock of your device is correct and try again in a minute.')}}
 async function file(n,t){if(n===1){const r=await fetch(t==='view'?'labs/exp01/lab.json':`${nm(1)}.${t}`);if(!r.ok)throw Error('The file could not be loaded.');return new Uint8Array(await r.arrayBuffer())}const k=await key(n),r=await fetch(`locked/${ex(n)}_${t}.bin`);if(!r.ok)throw Error('The file could not be loaded. Please try again.');return OPENER.dec(k,await r.arrayBuffer())}
-const save=async(n,t)=>save_(await file(n,t),LAB[n][1]+'.'+t,t==='pdf'?'application/pdf':'application/x-ipynb+json');
+const save=async(n,t)=>save_(await file(n,t),LAB[n][1]+'.'+t,{pdf:'application/pdf',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}[t]||'application/x-ipynb+json');
+// experiments that also have an animated PPT for class: a plain file beside the manual, so only for an open experiment 1
+const PPT=[1];
 const view=async n=>JSON.parse(new TextDecoder().decode(await file(n,'view')));
 // is the plain copy for Colab there?
 const inColab=async n=>n===1||await fetch(`${RAW}${nm(n)}.ipynb`,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
@@ -29,11 +31,11 @@ async function panel(box){const A=h('<p class="read" role="status"></p>'),D=h('<
   D.replaceChildren(h(`<p>Wednesday opening is <b>${q.off?'off':'on'}</b>. ${q.off?'Experiments open only when you press "Open now".':'Every Wednesday at 10:15 AM the next experiment opens by itself.'}</p>`),row(btn(q.off?'Switch the Wednesday opening on':'Switch the Wednesday opening off',act(()=>auto(q.off),q.off?'Wednesday opening is on.':'Wednesday opening is off. Experiments that were open stay open.'),q.off?'main':'')),...(q.bad?[h(`<p class="note">${q.bad}</p>`)]:[]),t)};await draw(true)}
 // the table on the page "Laboratory"
 async function table(T){const q=await all(),f=SLIDES.fac();for(const s of q.l){const r=T.querySelector(`[data-lab="${s.n}"]`);if(!r)return;const[a,b]=r.querySelectorAll('[data-c]'),m=h('<span class="note" role="status"></span>'),msg=t=>{m.textContent=t};if(!s.open&&!f){a.innerHTML=`<span class="note">${s.hold||q.off?'not open yet':state(s,q.off)}</span>`;b.innerHTML='';continue}
- a.replaceChildren(SLIDES.link('PDF',msg,()=>save(s.n,'pdf')),...(f&&!s.open?[h(`<span class="note"> students: ${state(s,q.off)}</span>`)]:[]),m);links(s.n,msg).then(x=>b.replaceChildren(x))}}
+ a.replaceChildren(SLIDES.link('PDF',msg,()=>save(s.n,'pdf')),...(PPT.includes(s.n)?[', ',SLIDES.link('PPT',msg,()=>save(s.n,'pptx'))]:[]),...(f&&!s.open?[h(`<span class="note"> students: ${state(s,q.off)}</span>`)]:[]),m);links(s.n,msg).then(x=>b.replaceChildren(x))}}
 // the top of the page of one experiment. show() draws the experiment itself
 async function top(e,n,show){const m=h('<p class="read" role="status"></p>'),msg=t=>{m.textContent=t};let shown=false;const draw=async fresh=>{const q=await all(fresh),s=q.l[n-1],f=SLIDES.fac();if(!e.isConnected)return;const x=[];
   if(f&&n>1){const act=(g,t)=>async()=>{msg('Saving ...');e.querySelectorAll('button').forEach(b=>b.disabled=true);let r=t;try{await g()}catch(y){r=y.message;OPENER.forget()}await draw();msg(r)};x.push(h(`<p>Students: ${state(s,q.off)}.</p>`),row(...buttons(s,q.off,act)))}
-  if(s.open||f){const p=h('<p></p>');p.append(await links(n,msg,true),', ',SLIDES.link('manual for this experiment (PDF)',msg,()=>save(n,'pdf')));x.push(p)}
+  if(s.open||f){const p=h('<p></p>');p.append(await links(n,msg,true),', ',SLIDES.link('manual for this experiment (PDF)',msg,()=>save(n,'pdf')),...(PPT.includes(n)?[', ',SLIDES.link('animated slides (PPT)',msg,()=>save(n,'pptx'))]:[]));x.push(p)}
   else{x.push(h(`<p class="lockd">${s.hold||q.off?'This experiment is not open yet. Your professor will open it.':`This experiment opens on <b>${when(s.at)}</b> (India).`}</p>`),row(btn('Check again',()=>{OPENER.forget();draw(true)})));if(!s.hold&&!q.off&&s.at-Date.now()<72e5)setTimeout(()=>e.isConnected&&draw(true),Math.max(0,s.at-Date.now())+3000+Math.random()*9000)}
   if(!e.isConnected)return;e.replaceChildren(...x,m);if((s.open||f)&&!shown){shown=true;show()}};await draw()}
 return{all,panel,table,top,view,ex}})();
