@@ -2,7 +2,7 @@
 // The professor signs in with a code (data/faculty.json) and opens a lecture with one click, see js/live.js.
 const save_=(b,name,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 const SLIDES=(()=>{const P='dl_',st=(s,k,v)=>{try{if(v===undefined)return s.getItem(P+k);v===null?s.removeItem(P+k):s.setItem(P+k,v)}catch(e){return null}},un=OPENER.un;
-let F=null;try{F=JSON.parse(st(sessionStorage,'fac')||st(localStorage,'fac')||'null')}catch(e){}if(F&&!F.adm)F=null; // signed in before the one-click buttons: sign in once more
+let F=null;try{F=JSON.parse(st(sessionStorage,'fac')||st(localStorage,'fac')||'null')}catch(e){}if(F&&!F.adm?.ans)F=null; // signed in before the newest buttons: sign in once more
 const own=()=>F,asS=()=>st(sessionStorage,'asStudent')==='1',fac=()=>F&&!asS();
 async function login(code,stay){const L=await fetch('data/faculty.json',{cache:'no-cache'}).then(r=>r.json());for(const f of L){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:un(f.salt),iterations:f.n,hash:'SHA-256'},b,256));let d;try{d=JSON.parse(new TextDecoder().decode(await OPENER.dec(k,un(f.d).buffer)))}catch(e){continue}F=d;st(sessionStorage,'asStudent',null);st(stay?localStorage:sessionStorage,'fac',JSON.stringify(F));return F}throw Error('This code is not correct.')}
 const logout=()=>{F=null;[sessionStorage,localStorage].forEach(s=>st(s,'fac',null));st(localStorage,'gh',null);st(sessionStorage,'asStudent',null)};
