@@ -10,6 +10,7 @@ Website: https://sudharshanbabup.github.io/deep-learning-course/
 | `js/live.js`, `js/lock.js` | the professor opens a lecture with one click on the Faculty page |
 | `js/answers.js` | answers to the exam questions, encrypted in `locked/`: one click opens a module |
 | `js/labs.js`, `data/labs.json` | lab experiments: one opens each Wednesday at 10:15 AM, or with one click |
+| `data/ppt.json` | animated PPT of experiments 2 to 10: its key, locked with the key of the experiment |
 | `.github/` | puts the notebooks of open experiments into `labs/`, so that Colab can open them |
 | `notebooks/` | practice notebook for each session |
 | `labs/` | experiment 1, and the Colab notebooks of the experiments that are open |
