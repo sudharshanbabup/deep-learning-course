@@ -1,7 +1,9 @@
 name: Lab notebooks for Colab
 on:
   schedule:
-    - cron: '7,27,47 3-12 * * 1-6' # working days, 8:37 to 18:17 in India
+    - cron: '7,27,47 3-12 * * 1-6' # working days, 8:37 to 18:17 in India. GitHub skips and delays many of these
+    - cron: '13,43 0-2 * * 3' # Wednesday early: waits for 10:15 in India
+    - cron: '43 23 * * 2'
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,7 +15,7 @@ concurrency:
 jobs:
   labs:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
         with:
